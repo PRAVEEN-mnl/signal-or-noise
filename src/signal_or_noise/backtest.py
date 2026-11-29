@@ -78,6 +78,20 @@ def drawdown(equity: pd.Series) -> pd.Series:
     return equity / equity.cummax().clip(lower=1.0) - 1
 
 
+def summary(out: pd.DataFrame) -> dict:
+    """Headline numbers for the output of run() or walk_forward(), on capital."""
+    years = len(out) / PERIODS_PER_YEAR
+    return {"ann_return": float(out["net"].mean() * PERIODS_PER_YEAR),
+            "ann_gross": float(out["gross"].mean() * PERIODS_PER_YEAR),
+            "ann_cost": float(out["cost"].mean() * PERIODS_PER_YEAR),
+            "total_return": float(out["equity"].iloc[-1] - 1),
+            "sharpe": sharpe(out["net"]),
+            "max_drawdown": max_drawdown(out["equity"]),
+            "time_in_market": float(out["position"].mean()),
+            "round_trips": float(out["turnover"].sum() / 2),
+            "round_trips_per_year": float(out["turnover"].sum() / 2 / years)}
+
+
 def walk_forward(funding: pd.Series, thresholds: list[float] = THRESHOLDS, train: int = TRAIN,
                  test: int = TEST, costs: Costs = Costs(),
                  capital: float = CAPITAL) -> pd.DataFrame:

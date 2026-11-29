@@ -137,3 +137,11 @@ def test_walk_forward_has_no_lookahead():
             new = bt.walk_forward(changed, **kwargs)
             cols = ["position", "threshold"]
             pd.testing.assert_frame_equal(new.loc[:f.index[t], cols], base.loc[:f.index[t], cols])
+
+
+def test_summary_by_hand():
+    out = bt.run(_series([0.001] * 4), _series([0, 1, 1, 1]), bt.Costs(10, 5, 2), capital=2.0)
+    s = bt.summary(out)
+    assert s["round_trips"] == 1 and s["time_in_market"] == 0.75
+    assert s["ann_return"] == pytest.approx(s["ann_gross"] - s["ann_cost"])
+    assert s["total_return"] == pytest.approx(np.prod(1 + out["net"]) - 1)
