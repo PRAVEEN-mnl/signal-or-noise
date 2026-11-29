@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+import pytest
 
 from signal_or_noise import backtest as bt
 from signal_or_noise import stats as st
@@ -11,13 +12,34 @@ def _synthetic(n=3000, mean=1e-4, sd=1e-4, seed=1):
     return pd.Series(rng.normal(mean, sd, n), index=idx, name="funding_rate")
 
 
+def assert_no_lookahead(signal, funding, times=(1, 2, 10, 500, 1500, 2999)):
+    """Positions up to and including t must not depend on funding at time t or later.
+
+    From each t onwards the funding rate is replaced by a huge positive and then a huge
+    negative value, so any dependence flips the position one way or the other.
+    """
+    base = signal(funding)
+    for t in times:
+        for shock in (1.0, -1.0):
+            changed = funding.copy()
+            changed.iloc[t:] = shock
+            pos = signal(changed)
+            pd.testing.assert_series_equal(pos.iloc[:t + 1], base.iloc[:t + 1])
+
+
 def test_no_lookahead():
-    f = _synthetic()
-    pos = bt.signal_threshold(f, 0.0)
-    # changing a future value must not change today's position
-    f2 = f.copy(); f2.iloc[-1] = 1.0
-    pos2 = bt.signal_threshold(f2, 0.0)
-    assert (pos.iloc[:-1] == pos2.iloc[:-1]).all()
+    assert_no_lookahead(lambda f: bt.signal_threshold(f, 1e-4), _synthetic())
+
+
+@pytest.mark.parametrize("leaky", [
+    lambda f: (f > 1e-4).astype(float),             # uses f[t]
+    lambda f: (f.shift(-1) > 1e-4).astype(float),   # uses f[t+1]
+    lambda f: (f.rolling(3, min_periods=1).mean() > 1e-4).astype(float),  # window includes f[t]
+], ids=["same_period", "next_period", "rolling_includes_t"])
+def test_lookahead_check_catches_leaky_signals(leaky):
+    """The check itself must fail on signals that peek."""
+    with pytest.raises(AssertionError):
+        assert_no_lookahead(leaky, _synthetic())
 
 
 def test_costs_reduce_returns():
