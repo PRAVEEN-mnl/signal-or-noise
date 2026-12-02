@@ -30,6 +30,17 @@ before any strategy result was computed. That file also says what had already be
 **Main limitation:** basis (spot-perpetual price) risk is not modelled. Volatility and drawdowns
 are understated and Sharpe ratios are overstated, possibly by a large factor.
 
+## Principles
+- **Decisions before results.** Costs, thresholds, tests and the train/test split were fixed in
+  [DECISIONS.md](DECISIONS.md) before any strategy result was seen. Later changes are logged
+  there with a date and a reason.
+- **No look-ahead.** A signal at time t uses only information available before t, including
+  timestamp checks (a candle's close is not known at its open time).
+- **Realistic costs.** Fees and slippage are charged on both legs at every position change.
+- **Honest reporting.** Nothing was tuned to improve the result. Unfavourable results,
+  data problems and limitations are reported as they are.
+- **Tested code.** Core functions are covered by unit tests (`pytest`).
+
 ## Results
 
 **Verdict: no edge. The threshold strategy loses money out of sample after costs, and all three
