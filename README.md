@@ -31,9 +31,44 @@ before any strategy result was computed. That file also says what had already be
 are understated and Sharpe ratios are overstated, possibly by a large factor.
 
 ## Results
-<!-- VERDICT PLACEHOLDER: to be written by the author. -->
-_Verdict to be added by the author._ It will be reported honestly, including if the edge
-disappears after costs.
+
+**Verdict: no edge. The threshold strategy loses money out of sample after costs, and all three
+success criteria fixed in advance fail.**
+
+Walk-forward (out of sample, 2022-01 to 2026-10, threshold re-chosen every 270 periods):
+
+| | value |
+|---|---|
+| Annual return after costs | **-2.82%** |
+| Annual return before costs | +0.72% |
+| Annual cost (fees and slippage) | 3.54% |
+| Maximum drawdown | -12.8% |
+| Time in market | 11% |
+| Round trips | 90 (about 19 per year) |
+
+| Pre-registered test | result | passed |
+|---|---|---|
+| 95% bootstrap interval for the annual return is above zero | -4.71% to -0.90% | no |
+| Bayesian probability that the mean return is above zero is at least 0.95 | 0.006 | no |
+| Deflated Sharpe ratio (6 trials) is at least 0.95 | 0.000 | no |
+
+What the checks show:
+- **Costs decide everything.** With zero costs the strategy earns +3.32% a year
+  (95% interval 2.52% to 4.35%). At every realistic cost level tested (12 to 25 bps per
+  position change) it loses money, and the interval stays below zero.
+- **The result is robust.** The bootstrap interval stays below zero for every block length
+  tested (3 to 344 periods), and the Bayesian result barely changes with the prior.
+- **Autocorrelation matters.** Returns are strongly autocorrelated, so the 5,295 periods are
+  worth only about 281 independent observations. Treating them as independent would give
+  intervals about four times too narrow.
+- **No fixed threshold works either.** Every threshold from 0.000% to 0.030% loses money
+  after costs.
+- **Holding the position all the time** returned +3.24% a year with one trade. This is the
+  ordinary funding premium, not a timing signal. It was not one of the pre-registered tests,
+  and because basis risk and the interest cash would earn are not modelled, it should not be
+  read as a profitable strategy.
+
+![Walk-forward intervals](results/fig3_walkforward_intervals.png)
 
 ## Repository layout
 ```

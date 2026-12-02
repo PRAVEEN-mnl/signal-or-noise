@@ -6,7 +6,7 @@ shows the order. They are not to be edited after results are seen. A change goes
 already been seen. The original text stays.
 
 **Status:** fixed by the author before any strategy result was computed.
-Author sign-off: _pending_.
+Author sign-off: Praveen Kumar, 2 December 2026 (settings unchanged since 29 November 2026).
 
 ## What had already been seen
 This is not a blind pre-registration. Before writing it we had looked at summary statistics
